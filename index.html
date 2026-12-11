@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FREE MAX TIRO - Gameplay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;font-family:Arial;color:white;touch-action:none}
+#game{display:block;width:100%;height:100%}#hud{position:absolute;inset:0;pointer-events:none}
+.panel{background:#101923cc;border:1px solid #ffffff55;border-radius:9px;padding:8px 11px;text-shadow:1px 1px #000}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start}
+#score{text-align:center;min-width:145px;font-weight:bold}#weapon{font-size:19px;font-weight:bold;text-align:right}
+#healthWrap{position:absolute;bottom:15px;left:42%;width:170px;height:13px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden}
+#health{height:100%;width:100%;background:#27e66b}
+#ammo{position:absolute;right:18px;top:80px;font-size:20px}
+#hint{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:12px;color:#ffe28a;text-shadow:1px 2px #000;white-space:nowrap}
+#joystick{position:absolute;left:22px;bottom:32px;width:118px;height:118px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff70;pointer-events:auto}
+#knob{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:50%;background:#ffffffbb}
+#buttons{position:absolute;right:18px;bottom:25px;display:grid;grid-template-columns:repeat(2,68px);gap:10px;pointer-events:auto}
+button{height:62px;border-radius:50%;border:2px solid #ffffffbb;background:#172b40cc;color:white;font-weight:bold;font-size:11px;touch-action:none}
+#fire{height:76px;width:76px;background:#d52b26;font-size:13px;grid-row:span 2;align-self:center}
+#notice{position:absolute;top:43%;width:100%;text-align:center;font-size:22px;font-weight:bold;text-shadow:2px 2px 4px #000}
+#cross{position:absolute;left:50%;top:50%;font-size:24px;transform:translate(-50%,-50%);color:#fff;text-shadow:0 0 4px black}
+@media(min-width:850px){#joystick{left:45px}#buttons{right:45px}}
+
+#signup{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#06111df2,#102c42eF);pointer-events:auto}
+.signupbox{width:min(430px,100%);padding:24px;background:#09131df5;border:1px solid #67d9ff88;border-radius:18px;box-shadow:0 0 35px #00aaff33;text-align:center}
+.signupbox h2{margin:8px 0;color:#fff;font-size:23px}.signupbox p{color:#b8d9e9;font-size:13px;margin:0 0 18px}
+.signupbox input{display:block;width:100%;height:48px;margin:10px 0;padding:0 14px;border-radius:10px;border:1px solid #547184;background:#142535;color:#fff;font-size:15px;outline:none;pointer-events:auto}
+.signupbox input:focus{border-color:#27dfff;box-shadow:0 0 0 2px #27dfff22}
+#createAccount{width:100%;height:52px;margin-top:8px;border:0;border-radius:11px;background:linear-gradient(90deg,#e52b2b,#ff7a24);font-size:16px;font-weight:bold;color:white;pointer-events:auto}
+#signupMsg{min-height:18px;margin-top:10px;color:#ffd28a;font-size:12px}
+.signupnote{font-size:10px!important;color:#8da8b8!important;margin-top:12px!important;line-height:1.4}
+#lobby{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(135deg,#071421ee,#102c42dd);pointer-events:auto;padding:18px}
+.lobbybox{width:min(720px,100%);background:#09131df2;border:1px solid #67d9ff88;border-radius:18px;
+padding:20px;box-shadow:0 0 35px #00aaff33;text-align:center}
+.brand{font-size:clamp(28px,7vw,42px);font-weight:1000;letter-spacing:2px;color:#fff;text-shadow:3px 3px #d21f2b}
+.lobbytag{display:inline-block;margin:0 0 12px;padding:5px 10px;border:1px solid #54dfff88;border-radius:20px;color:#78e6ff;font-size:10px;letter-spacing:2px}
+#startGame{animation:pulseStart 1.8s infinite}
+@keyframes pulseStart{0%,100%{box-shadow:0 5px 18px #f33a3455}50%{box-shadow:0 0 28px #ff6a24aa}}
+.brand span{color:#ff3434}.subtitle{color:#b8d9e9;margin:6px 0 18px}
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.mapcard{border:2px solid #496274;border-radius:12px;padding:12px 5px;background:#142535;color:white;font-weight:bold}
+.mapcard.selected{border-color:#27dfff;background:#16435a;box-shadow:0 0 15px #00bfff55}
+.mapicon{font-size:30px;display:block;margin-bottom:7px}.mapdesc{font-size:10px;color:#c5d8e2;font-weight:normal}
+#startGame{width:100%;height:56px;border:0;border-radius:12px;background:linear-gradient(90deg,#e52b2b,#ff7a24);
+font-size:17px;letter-spacing:1px;box-shadow:0 5px 18px #f33a3455}
+.lobbyfoot{font-size:11px;color:#8da8b8;margin-top:12px}
+@media(max-width:650px){
+ #lobby{align-items:flex-end;justify-content:center;padding:12px;background:linear-gradient(0deg,#06111bf2 0%,#071421cc 42%,#102c4200 78%)}
+ .lobbybox{width:100%;max-width:440px;padding:13px;border-radius:16px}
+ .brand{font-size:30px}.subtitle{margin:4px 0 10px;font-size:12px}
+ .maps{margin:9px 0}.mapcard{padding:8px 3px}.mapicon{font-size:24px;margin-bottom:3px}
+ #startGame{height:50px}.lobbyfoot{margin-top:7px}
+}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="signup">
+ <form class="signupbox" id="signupForm">
+  <div class="brand">FREE MAX <span>TIRO</span></div>
+  <div class="lobbytag">● CRIAR CONTA</div>
+  <h2>Entre para jogar</h2>
+  <p>Crie seu perfil de jogador para continuar.</p>
+  <input id="playerName" name="playerName" type="text" placeholder="Nome dentro do jogo" minlength="3" maxlength="18" autocomplete="nickname" required>
+  <input id="playerEmail" name="playerEmail" type="email" placeholder="Seu Gmail ou e-mail" autocomplete="email" required>
+  <input id="playerPassword" name="playerPassword" type="password" placeholder="Crie uma senha (mínimo 6 caracteres)" minlength="6" autocomplete="new-password" required>
+  <button id="createAccount" type="submit">CRIAR CONTA E CONTINUAR</button>
+  <button id="toggleAuth" type="button" style="width:100%;height:44px;margin-top:8px;border-radius:10px;background:#142535;color:white;border:1px solid #547184">JÁ TENHO CONTA • ENTRAR</button>
+  <div id="signupMsg" role="status"></div>
+  <p class="signupnote">Conta online protegida pelo servidor. Nunca compartilhe sua senha.</p>
+ </form>
+</div>
+<div id="lobby" style="display:none">
+ <div class="lobbybox">
+  <div class="brand">FREE MAX <span>TIRO</span></div>
+  <div class="lobbytag">● SERVIDOR ONLINE</div><div class="subtitle">LOBBY 3D • BATTLE ROYALE</div>
+  <div class="panel">ESCOLHA SEU MAPA</div>
+  <div class="maps">
+   <button class="mapcard selected" data-map="arena"><span class="mapicon">🏭</span>ARENA<div class="mapdesc">Galpão de treino</div></button>
+   <button class="mapcard" data-map="desert"><span class="mapicon">🏜️</span>DESERTO<div class="mapdesc">Areia e containers</div></button>
+   <button class="mapcard" data-map="snow"><span class="mapicon">❄️</span>NEVADO<div class="mapdesc">Campo de inverno</div></button>
+  </div>
+  <button id="startGame">▶ INICIAR PARTIDA</button>
+  <div class="lobbyfoot">Selecione um mapa e entre na partida</div>
+ </div>
+</div>
+<div id="hud">
+<div id="top"><div class="panel">FREE MAX TIRO<br><small>ARENA • TREINO</small></div><div id="score" class="panel">AZUL <span id="blue">0</span> — <span id="red">0</span> VERMELHO<br><small>RODADA 01</small></div><div id="weapon" class="panel">RIFLE<br><small>CARREGADOR</small></div></div>
+<div id="hint">Arraste o lado direito para mirar • Joystick para andar</div><div id="ammo" class="panel"><span id="bullets">30</span> / <span id="reserve">90</span></div><div id="cross">+</div>
+<div id="notice">PREPARE-SE!</div><div id="healthWrap"><div id="health"></div></div>
+<div id="joystick"><div id="knob"></div></div><div id="buttons"><button id="fire">ATIRAR</button><button id="jump">PULAR</button><button id="reload">RECARREGAR</button><button id="run">CORRER</button><button id="swap">TROCAR</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{'use strict';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8b9ba6);scene.fog=new THREE.Fog(0x8b9ba6,45,115);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('#game'),antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;
+scene.add(new THREE.HemisphereLight(0xddeeff,0x45404a,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-15,28,12);sun.castShadow=true;scene.add(sun);
+const mat=(c,rough=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(130,130),mat(0x777b80));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(130,65,0x555b60,0x696e72);grid.position.y=.015;scene.add(grid);
+const arenaGroup=new THREE.Group();scene.add(arenaGroup);
+const mapGroup=new THREE.Group();scene.add(mapGroup);
+function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;arenaGroup.add(m);return m}
+function warehouse(){
+ box(0,8,-43,100,16,2,0x69747c);box(-49,8,0,2,16,88,0x69747c);box(49,8,0,2,16,88,0x69747c);
+ box(0,16,0,100,1,88,0x4c5962);
+ for(let x=-42;x<=42;x+=14){box(x,8,-5,.7,16,.7,0x38434b);box(x,8,35,.7,16,.7,0x38434b)}
+ for(let x=-40;x<=40;x+=20){box(x,2,-28,12,4,5,0xb45a27);box(x,2,18,12,4,5,0x17638b)}
+ // crates and cover blocks
+ for(const [x,z,c] of [[-18,-12,0x9b673e],[17,-18,0x9b673e],[-27,12,0x17658d],[25,9,0x17658d],[0,-29,0x17658d],[7,3,0x9b673e],[-8,27,0x17658d]]){
+ box(x,1.6,z,5,3.2,5,c);
+ }
+ // doors, lights and roof beams
+ for(let x=-35;x<=35;x+=17){box(x,14,0,.25,.25,80,0x333e46)}
+ for(let z=-30;z<=30;z+=20){let lamp=new THREE.Mesh(new THREE.BoxGeometry(3,.15,.6),mat(0xffedbd));lamp.position.set(0,15,z);arenaGroup.add(lamp)}
+}
+warehouse();
+function makeFighter(color,enemy=false){
+ const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,5,8),mat(color));torso.position.y=1.65;torso.castShadow=true;g.add(torso);
+ const vest=new THREE.Mesh(new THREE.BoxGeometry(.85,.75,.48),mat(enemy?0x293943:0x123e58));vest.position.set(0,1.65,-.04);g.add(vest);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xc58d68));head.position.y=2.48;g.add(head);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.37,16,8,0,Math.PI*2,0,Math.PI/2),mat(enemy?0x333b43:0x152b3a));helmet.position.y=2.55;g.add(helmet);
+ const armMat=mat(enemy?0x9a4a32:0x17688a),legMat=mat(0x202831);
+ const limbs=[];
+ for(let side of [-1,1]){
+  let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.62,4,7),armMat);arm.position.set(side*.57,1.7,-.08);arm.rotation.z=side*-.16;g.add(arm);limbs.push(arm);
+  let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.68,4,7),legMat);leg.position.set(side*.23,.55,0);g.add(leg);limbs.push(leg);
+ }
+ // visible rifle model
+ const gun=new THREE.Group();let stock=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.85),mat(0x20252b));stock.position.z=-.42;gun.add(stock);
+ let barrel=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.75,8),mat(0x111820));barrel.rotation.x=Math.PI/2;barrel.position.z=-1.05;gun.add(barrel);
+ gun.position.set(.45,1.65,-.38);g.add(gun);g.userData.limbs=limbs;g.userData.gun=gun;return g;
+}
+const player=makeFighter(0x1593bd);player.position.set(0,0,30);scene.add(player);
+const enemies=[];for(let i=0;i<5;i++){let e=makeFighter(0xb74c35,true);e.position.set(-28+i*14,0,-24-(i%2)*9);e.userData.hp=100;e.userData.cool=0;scene.add(e);enemies.push(e)}
+let hp=100,ammo=30,reserve=90,score=0,moveX=0,moveY=0,yaw=0,pitch=0,fireHeld=false,running=false,weapon=0,vertical=0,grounded=true,last=performance.now();
+const $=id=>document.getElementById(id);
+let authMode='register';
+$('toggleAuth').addEventListener('click',()=>{
+ authMode=authMode==='register'?'login':'register';
+ $('playerName').style.display=authMode==='register'?'block':'none';
+ $('playerName').required=authMode==='register';
+ $('createAccount').textContent=authMode==='register'?'CRIAR CONTA E CONTINUAR':'ENTRAR NO JOGO';
+ $('toggleAuth').textContent=authMode==='register'?'JÁ TENHO CONTA • ENTRAR':'NÃO TENHO CONTA • CADASTRAR';
+ $('signupMsg').textContent='';
+});
+$('signupForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('playerName').value.trim();
+ const email=$('playerEmail').value.trim().toLowerCase();
+ const password=$('playerPassword').value;
+ const msg=$('signupMsg'),submit=$('createAccount');
+ if(authMode==='register'&&name.length<3){msg.textContent='O nome precisa ter pelo menos 3 caracteres.';return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Digite um e-mail válido.';return;}
+ if(password.length<10){msg.textContent='Use uma senha com pelo menos 10 caracteres.';return;}
+ submit.disabled=true;submit.textContent='CONECTANDO AO SERVIDOR...';msg.textContent='';
+ try{
+  const response=await fetch(authMode==='register'?'/api/register':'/api/login',{
+   method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+   body:JSON.stringify(authMode==='register'?{name,email,password}:{email,password})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Não foi possível conectar. Tente novamente.');
+  const playerName=data.user.name;
+  $('lobby').style.display='flex';$('signup').style.display='none';
+  document.querySelector('#lobby .subtitle').textContent='BEM-VINDO, '+playerName.toUpperCase()+' • LOBBY 3D';
+  $('playerPassword').value='';
+ }catch(err){msg.textContent=err.message==='Failed to fetch'?'Servidor indisponível. Publique o servidor e abra o jogo pelo endereço HTTPS.':err.message;}
+ finally{submit.disabled=false;submit.textContent=authMode==='register'?'CRIAR CONTA E CONTINUAR':'ENTRAR NO JOGO';}
+});
+function ui(){$('health').style.width=hp+'%';$('bullets').textContent=ammo;$('reserve').textContent=reserve;$('blue').textContent=score;$('red').textContent=Math.max(0,5-score)}
+function say(t){$('notice').textContent=t;$('notice').style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>$('notice').style.display='none',1300)}
+function reload(){if(ammo===30||reserve<=0)return;say('RECARREGANDO...');setTimeout(()=>{let n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;ui()},850)}
+function fire(){if(ammo<=0){say('SEM MUNIÇÃO');return}ammo--;ui();const origin=player.position.clone();origin.y+=1.8;const dir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));const ray=new THREE.Raycaster(origin,dir,0,55);const targets=[];enemies.filter(e=>e.visible).forEach(e=>e.traverse(o=>{if(o.isMesh)targets.push(o)}));const hit=ray.intersectObjects(targets,false)[0];if(hit){let target=enemies.find(e=>{let found=false;e.traverse(o=>{if(o===hit.object)found=true});return found});if(target){target.userData.hp-=35;say('ACERTO!');if(target.userData.hp<=0){target.visible=false;score++;ui();say('ELIMINADO!');if(score===5)say('VITÓRIA!');}}}}
+function jump(){if(grounded){vertical=7;grounded=false}}
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();fireHeld=true;fire()});$('fire').addEventListener('pointerup',()=>fireHeld=false);$('fire').addEventListener('pointercancel',()=>fireHeld=false);
+$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+$('run').addEventListener('pointerdown',()=>running=true);$('run').addEventListener('pointerup',()=>running=false);$('run').addEventListener('pointercancel',()=>running=false);
+$('swap').addEventListener('pointerdown',()=>{weapon=1-weapon;$('weapon').innerHTML=weapon?'PISTOLA<br><small>SECUNDÁRIA</small>':'RIFLE<br><small>PRIMÁRIA</small>';say(weapon?'PISTOLA EQUIPADA':'RIFLE EQUIPADO')});
+const joy=$('joystick'),knob=$('knob');let joyOn=false;
+joy.addEventListener('pointerdown',e=>{joyOn=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joyOn)joyMove(e)});joy.addEventListener('pointerup',joyReset);joy.addEventListener('pointercancel',joyReset);
+function joyMove(e){let r=joy.getBoundingClientRect(),x=e.clientX-r.left-59,y=e.clientY-r.top-59,d=Math.hypot(x,y),m=38;if(d>m){x=x/d*m;y=y/d*m}knob.style.left=(36+x)+'px';knob.style.top=(36+y)+'px';moveX=x/m;moveY=y/m}
+function joyReset(){joyOn=false;moveX=moveY=0;knob.style.left='36px';knob.style.top='36px'}
+let lookOn=false,lastX=0,lastY=0;const canvasEl=$('game');
+canvasEl.addEventListener('pointerdown',e=>{if(!gameStarted||e.clientX<innerWidth*.38)return;lookOn=true;lastX=e.clientX;lastY=e.clientY;canvasEl.setPointerCapture(e.pointerId)});
+canvasEl.addEventListener('pointermove',e=>{if(!lookOn)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=Math.max(-.45,Math.min(.55,pitch-dy*.004))});
+canvasEl.addEventListener('pointerup',()=>lookOn=false);canvasEl.addEventListener('pointercancel',()=>lookOn=false);
+
+let gameStarted=false;
+let selectedMap='arena';
+const mapLooks={
+ arena:{sky:0x8b9ba6,fog:0x8b9ba6,floor:0x777b80},
+ desert:{sky:0xe5b978,fog:0xd9ae70,floor:0xc5a16a},
+ snow:{sky:0x9fc7df,fog:0xb8d7e8,floor:0xd7e2e8}
+};
+function clearMapGroup(){while(mapGroup.children.length){const o=mapGroup.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}}
+function mapBox(group,x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
+function buildSelectedMap(){
+ clearMapGroup();arenaGroup.visible=selectedMap==='arena';grid.visible=selectedMap==='arena';
+ const look=mapLooks[selectedMap];scene.background.setHex(look.sky);scene.fog.color.setHex(look.fog);floor.material.color.setHex(look.floor);
+ if(selectedMap==='desert'){
+  for(let i=0;i<14;i++){const x=-42+(i%7)*14,z=-30+Math.floor(i/7)*58;mapBox(mapGroup,x,1.5,z,8,3,5,0x987047);}
+  for(let x=-45;x<=45;x+=30){mapBox(mapGroup,x,2,-12,12,4,3,0x9b6334);mapBox(mapGroup,x,2,18,12,4,3,0x9b6334)}
+  for(let i=0;i<9;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5+(i%3)*.5,0),mat(0x80613f));rock.position.set(-40+i*10,.8,-42+(i%2)*84);mapGroup.add(rock)}
+ }else if(selectedMap==='snow'){
+  for(let x=-45;x<=45;x+=15){mapBox(mapGroup,x,2,-35,8,4,5,0x607b91);mapBox(mapGroup,x,2,35,8,4,5,0x607b91)}
+  for(let i=0;i<12;i++){const x=-44+(i%6)*17,z=-24+Math.floor(i/6)*48;const trunk=mapBox(mapGroup,x,2,z,1.2,4,1.2,0x594632);const crown=new THREE.Mesh(new THREE.ConeGeometry(3.2,7,6),mat(0xeaf5fa));crown.position.set(x,6,z);mapGroup.add(crown)}
+  for(let i=0;i<8;i++)mapBox(mapGroup,-35+i*10,.7,0,3,1.4,3,0x8199a8);
+ }
+ player.position.set(0,0,30);yaw=0;pitch=0;hp=100;ammo=30;reserve=90;score=0;
+ enemies.forEach((e,i)=>{e.visible=true;e.userData.hp=100;e.userData.cool=0;e.position.set(-28+i*14,0,-24-(i%2)*9)});ui();
+}
+document.querySelectorAll('.mapcard').forEach(card=>{
+ card.addEventListener('click',()=>{
+  document.querySelectorAll('.mapcard').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');selectedMap=card.dataset.map;buildSelectedMap();
+  say('MAPA '+selectedMap.toUpperCase()+' SELECIONADO');
+ });
+});
+buildSelectedMap();
+$('startGame').addEventListener('click',()=>{
+ buildSelectedMap();gameStarted=true;$('lobby').style.display='none';
+ camera.fov=68;camera.updateProjectionMatrix();
+ $('hint').textContent='Arraste o lado direito para mirar • Joystick para andar';
+ say('BOA PARTIDA!');
+});
+
+function update(dt,t){
+ let speed=running?8:5;let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));let right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ let v=forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(v.length()>1)v.normalize();
+ player.position.addScaledVector(v,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-44,44);player.position.z=THREE.MathUtils.clamp(player.position.z,-37,39);
+ if(v.length()>.05)player.rotation.y=Math.atan2(-v.x,-v.z);
+ if(!grounded){player.position.y+=vertical*dt;vertical-=19*dt;if(player.position.y<=0){player.position.y=0;vertical=0;grounded=true}}
+ player.userData.limbs.forEach((l,i)=>{l.rotation.x=v.length()>.05?Math.sin(t*.012+(i%2)*Math.PI)*.55:0});
+ enemies.forEach(e=>{if(!e.visible)return;let d=player.position.clone().sub(e.position);let dist=d.length();e.rotation.y=Math.atan2(-d.x,-d.z);if(dist>5){d.y=0;d.normalize();e.position.addScaledVector(d,dt*1.25)}else{e.userData.cool-=dt;if(e.userData.cool<=0){hp=Math.max(0,hp-5);e.userData.cool=1.3;ui();if(hp<=0)say('VOCÊ FOI DERROTADO')}}});
+ const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*7,player.position.y+4.1+pitch*3,player.position.z+Math.cos(yaw)*7);
+ camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.45,player.position.z);
+ if(fireHeld&&t%220<dt*1000)fire();
+}
+function loop(t){
+ requestAnimationFrame(loop);
+ let dt=Math.min((t-last)/1000,.04);last=t;
+ if(gameStarted)update(dt,t);
+ else{
+  // Câmera de apresentação do lobby: enquadra o personagem 3D.
+  camera.fov=48;camera.position.set(Math.sin(t*.00035)*.45,3.25,37.8);
+  camera.lookAt(0,1.45,30);
+  // Animação de espera: respiração e balanço suave dos braços.
+  const idle=Math.sin(t*.0022);
+  player.position.y=.035+Math.sin(t*.0028)*.035;
+  player.rotation.y=Math.sin(t*.0007)*.10;
+  player.userData.limbs[0].rotation.x=idle*.045;
+  player.userData.limbs[1].rotation.x=-idle*.045;
+  player.userData.gun.rotation.x=Math.sin(t*.0022)*.018;
+ }
+ renderer.render(scene,camera);
+}
+ui();say('PARTIDA INICIADA');requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
